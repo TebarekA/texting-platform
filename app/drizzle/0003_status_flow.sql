@@ -1,0 +1,10 @@
+-- the team's status flow: No Response · No Status · Follow-Up · No Response went quiet.
+-- Old keys are mapped so every row and every history line reads in the new words. Practice data only at this point.
+UPDATE "owners" SET "status" = CASE "status" WHEN 'pending_first_reply' THEN 'no_response' WHEN 'pending_first_reply_fu1' THEN 'no_response' WHEN 'first_reply_received' THEN 'no_status' WHEN 'stopped_replying_fu1' THEN 'followup' WHEN 'stopped_replying_fu2' THEN 'followup' ELSE "status" END WHERE "status" IN ('pending_first_reply', 'pending_first_reply_fu1', 'first_reply_received', 'stopped_replying_fu1', 'stopped_replying_fu2');--> statement-breakpoint
+UPDATE "status_history" SET "to_status" = CASE "to_status" WHEN 'pending_first_reply' THEN 'no_response' WHEN 'pending_first_reply_fu1' THEN 'no_response' WHEN 'first_reply_received' THEN 'no_status' WHEN 'stopped_replying_fu1' THEN 'followup' WHEN 'stopped_replying_fu2' THEN 'followup' ELSE "to_status" END WHERE "to_status" IN ('pending_first_reply', 'pending_first_reply_fu1', 'first_reply_received', 'stopped_replying_fu1', 'stopped_replying_fu2');--> statement-breakpoint
+UPDATE "status_history" SET "from_status" = CASE "from_status" WHEN 'pending_first_reply' THEN 'no_response' WHEN 'pending_first_reply_fu1' THEN 'no_response' WHEN 'first_reply_received' THEN 'no_status' WHEN 'stopped_replying_fu1' THEN 'followup' WHEN 'stopped_replying_fu2' THEN 'followup' ELSE "from_status" END WHERE "from_status" IN ('pending_first_reply', 'pending_first_reply_fu1', 'first_reply_received', 'stopped_replying_fu1', 'stopped_replying_fu2');--> statement-breakpoint
+-- Repeat campaigns: a target can wait for the gap after the last text to pass.
+ALTER TABLE "campaign_targets" ADD COLUMN "wait_until" timestamp with time zone;--> statement-breakpoint
+-- The follow-up rhythm is day-based now: nudge 2 one sending day after nudge 1. The 24-hour setting is gone.
+UPDATE "settings" SET "value" = '1'::jsonb, "updated_at" = now() WHERE "key" = 'conversationFollowup2Days';--> statement-breakpoint
+DELETE FROM "settings" WHERE "key" = 'conversationFollowup1Hours';
